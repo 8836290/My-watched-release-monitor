@@ -1,2 +1,2 @@
-# My-watched-release-monitor
+# My-watched-releases-monitor
 My preciouzzz
