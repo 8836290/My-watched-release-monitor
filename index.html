@@ -1,255 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="theme-color" content="#10131c">
+
 <title>GitHub Release Monitor</title>
-<style>
-:root {
-  color-scheme: dark;
-  --bg: #0d1117;
-  --card: #161b22;
-  --border: #30363d;
-  --text: #e6edf3;
-  --muted: #8b949e;
-  --green: #3fb950;
-  --blue: #58a6ff;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, sans-serif;
-}
-header {
-  padding: 32px 5%;
-  border-bottom: 1px solid var(--border);
-}
-h1 { margin: 0 0 8px; }
-.subtitle { color: var(--muted); }
-main {
-  max-width: 1400px;
-  margin: auto;
-  padding: 30px 5%;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
-  gap: 16px;
-  margin-bottom: 28px;
-}
-.stat, .repo {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
-}
-.stat strong {
-  display: block;
-  font-size: 30px;
-  margin-top: 8px;
-}
-.muted { color: var(--muted); }
-.controls {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-input, select, button {
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 11px 14px;
-}
-input { flex: 1; min-width: 200px; }
-button { cursor: pointer; }
-button:hover { border-color: var(--blue); }
-#repos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill,minmax(280px,1fr));
-  gap: 15px;
-}
-.repo h3 { margin: 0 0 10px; }
-.repo a { color: var(--blue); text-decoration: none; }
-.repo a:hover { text-decoration: underline; }
-.version {
-  color: var(--green);
-  font-weight: 600;
-  margin: 12px 0;
-}
-footer {
-  color: var(--muted);
-  text-align: center;
-  padding: 30px;
-}
-#status { margin: 15px 0; color: var(--muted); }
-</style>
+
+<style> :root { --bg: #10131c; --surface: #191e2b; --surface-hover: #222a3a; --border: rgba(255,255,255,.08); --text: #edf1fa; --muted: #929db2; --accent: #8b9cff; --green: #4bd69b; --orange: #ffbd69; --shadow: 0 8px 30px rgba(0,0,0,.18); } body.light { --bg: #eef1f7; --surface: #ffffff; --surface-hover: #f1f3fa; --border: rgba(0,0,0,.08); --text: #20283a; --muted: #6d778c; --accent: #5268e8; --green: #16875b; --orange: #bd741b; --shadow: 0 8px 30px rgba(30,40,70,.08); } * { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, sans-serif; min-height: 100vh; transition: background .2s, color .2s; } header { padding: 45px 24px 25px; text-align: center; } .logo { font-size: 34px; margin-bottom: 8px; } h1 { font-size: 30px; margin: 0; font-weight: 750; letter-spacing: -.8px; } .subtitle { color: var(--muted); margin-top: 9px; font-size: 14px; } main { max-width: 1450px; margin: auto; padding: 20px 35px 60px; } .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 25px; } .search { flex: 1; min-width: 230px; max-width: 550px; } input, select, button { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 13px 16px; font-size: 14px; outline: none; } input:focus, select:focus { border-color: var(--accent); } input { width: 100%; } select, button { cursor: pointer; } button:hover { background: var(--surface-hover); } .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; } .stat { background: var(--surface); border: 1px solid var(--border); padding: 19px; border-radius: 15px; box-shadow: var(--shadow); } .stat-label { color: var(--muted); font-size: 12px; } .stat-value { display: block; font-size: 27px; font-weight: 750; margin-top: 7px; } .section-title { font-size: 17px; font-weight: 700; margin: 30px 0 18px; } #repos { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 18px; } .repo { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 17px; padding: 22px 18px; min-height: 220px; display: flex; flex-direction: column; align-items: center; text-align: center; box-shadow: var(--shadow); transition: transform .2s, background .2s, border-color .2s; } .repo:hover { transform: translateY(-5px); background: var(--surface-hover); border-color: var(--accent); } .avatar { width: 76px; height: 76px; border-radius: 19px; object-fit: cover; margin-bottom: 15px; background: var(--surface-hover); border: 1px solid var(--border); } .repo-name { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; margin-bottom: 5px; } .repo-owner { font-size: 12px; color: var(--muted); margin-bottom: 13px; } .version { font-size: 13px; font-weight: 700; color: var(--green); margin-bottom: 7px; } .release-date { color: var(--muted); font-size: 11px; } .badge { display: inline-block; background: rgba(75,214,155,.12); color: var(--green); border-radius: 20px; padding: 5px 10px; font-size: 10px; font-weight: 750; margin-bottom: 9px; } .badge.orange { background: rgba(255,189,105,.12); color: var(--orange); } .repo-link { display: block; margin-top: auto; padding-top: 15px; color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 650; } .repo-link:hover { text-decoration: underline; } .status { text-align: center; color: var(--muted); padding: 20px; font-size: 13px; } footer { text-align: center; color: var(--muted); padding: 25px; font-size: 12px; } @media(max-width: 750px) { main { padding: 15px; } .stats { grid-template-columns: repeat(2, 1fr); } #repos { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; } .repo { padding: 16px 10px; min-height: 205px; } .avatar { width: 62px; height: 62px; } h1 { font-size: 25px; } } @media(max-width: 370px) { #repos { grid-template-columns: 1fr; } } </style>
+
 </head>
+
 <body>
 
-<header>
-  <h1>🚀 GitHub Release Monitor</h1>
-  <div class="subtitle">
-    Your personal overview of monitored GitHub projects
-  </div>
-</header>
+<header> <div class="logo">🚀</div> <h1>Release Monitor</h1> <div class="subtitle"> Your personal GitHub project launchpad </div> </header>
 
 <main>
-  <section class="stats">
-    <div class="stat">
-      <span class="muted">Repositories</span>
-      <strong id="total">92</strong>
-    </div>
-    <div class="stat">
-      <span class="muted">New releases this week</span>
-      <strong id="weekly">—</strong>
-    </div>
-    <div class="stat">
-      <span class="muted">Latest releases found</span>
-      <strong id="released">—</strong>
-    </div>
-  </section>
 
-  <div class="controls">
-    <input id="search" placeholder="Search repositories...">
-    <select id="filter">
-      <option value="all">All repositories</option>
-      <option value="released">With releases</option>
-      <option value="none">No releases found</option>
-      <option value="week">Released this week</option>
-    </select>
-    <button onclick="loadData()">↻ Refresh</button>
-  </div>
+<section class="stats"> <div class="stat"> <span class="stat-label">MONITORED PROJECTS</span> <span class="stat-value" id="total">92</span> </div>
 
-  <div id="status">Loading release information...</div>
-  <section id="repos"></section>
+<div class="stat">
+  <span class="stat-label">LATEST RELEASES</span>
+  <span class="stat-value" id="released">—</span>
+</div>
+
+<div class="stat">
+  <span class="stat-label">RELEASES THIS WEEK</span>
+  <span class="stat-value" id="weekly">—</span>
+</div>
+
+<div class="stat">
+  <span class="stat-label">WITHOUT RELEASES</span>
+  <span class="stat-value" id="no-release">—</span>
+</div>
+
+
+</section>
+
+<div class="toolbar"> <div class="search"> <input id="search" type="search" placeholder="🔍 Search repositories or owners..." > </div>
+
+<select id="filter">
+  <option value="all">All repositories</option>
+  <option value="released">With releases</option>
+  <option value="none">Without releases</option>
+  <option value="week">Released this week</option>
+</select>
+
+<button id="theme-button">☀️ / 🌙</button>
+<button id="refresh-button">↻ Refresh</button>
+
+
+</div>
+
+<div class="section-title"> Your repositories </div>
+
+<div id="status" class="status"> Loading repositories... </div>
+
+<section id="repos"></section>
+
 </main>
 
-<footer>
-  GitHub Release Monitor · Updated automatically by GitHub Actions
-</footer>
+<footer> GitHub Release Monitor · Powered by GitHub Actions <br><br> <span id="last-updated">Release data loading...</span> </footer>
 
-<script>
-let repositories = [];
-let releases = [];
+<script> let repositories = []; let releases = []; const $ = id => document.getElementById(id); function escapeHTML(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); } function dateValue(value) { if (!value) return null; const date = new Date(value); return Number.isNaN(date.getTime()) ? null : date; } async function loadData() { $("status").textContent = "Loading release information..."; try { const [repoResponse, releaseResponse] = await Promise.all([ fetch("repositories.json?t=" + Date.now()), fetch("releases.json?t=" + Date.now()) ]); if (!repoResponse.ok) { throw new Error("Cannot load repositories.json"); } const repoData = await repoResponse.json(); repositories = repoData.repositories || []; releases = releaseResponse.ok ? await releaseResponse.json() : []; if (!Array.isArray(releases)) releases = []; updateStats(); render(); $("status").textContent = repositories.length + " repositories monitored"; $("last-updated").textContent = "Data loaded: " + new Date().toLocaleString(); } catch (error) { $("status").textContent = "Unable to load data: " + error.message; } } function updateStats() { const now = Date.now(); const weekAgo = now - 7 * 86400000; const withRelease = releases.filter(r => r.tag_name); const weekly = releases.filter(r => { const date = dateValue(r.published_at); return date && date.getTime() >= weekAgo; }); $("total").textContent = repositories.length; $("released").textContent = withRelease.length; $("weekly").textContent = weekly.length; $("no-release").textContent = repositories.length - withRelease.length; } function render() { const query = $("search").value.toLowerCase().trim(); const filter = $("filter").value; const map = new Map( releases.map(r => [r.repository, r]) ); const weekAgo = Date.now() - 7 * 86400000; const filtered = repositories.filter(name => { const release = map.get(name); const owner = name.split("/")[0]; const matchesSearch = name.toLowerCase().includes(query) || owner.toLowerCase().includes(query); const date = dateValue(release?.published_at); const isRecent = date && date.getTime() >= weekAgo; const matchesFilter = filter === "all" || (filter === "released" && release?.tag_name) || (filter === "none" && !release?.tag_name) || (filter === "week" && isRecent); return matchesSearch && matchesFilter; }); $("repos").innerHTML = filtered.map(name => { const release = map.get(name); const owner = name.split("/")[0]; const repositoryURL = "https://github.com/" + name; const avatarURL = "https://github.com/" + encodeURIComponent(owner) + ".png?size=160"; const date = dateValue(release?.published_at); const isRecent = date && date.getTime() >= Date.now() - 7 * 86400000; const releaseDate = date ? date.toLocaleDateString() : "Date unavailable"; return ` <article class="repo"> <img class="avatar" src="${avatarURL}" alt="${escapeHTML(owner)}" loading="lazy" onerror="this.style.visibility='hidden'" > <div class="repo-name"> ${escapeHTML(name.split("/")[1])} </div> <div class="repo-owner"> ${escapeHTML(owner)} </div> ${ release?.tag_name ? ` ${isRecent ? '<span class="badge">NEW RELEASE</span>' : '<span class="badge orange">LATEST RELEASE</span>' } <div class="version"> ${escapeHTML(release.tag_name)} </div> <div class="release-date"> ${releaseDate} </div> ` : ` <div class="release-date"> No formal release found </div> ` } <a class="repo-link" href="${repositoryURL}" target="_blank" rel="noopener noreferrer" > Open repository → </a> ${ release?.html_url ? `<a class="repo-link" href="${escapeHTML(release.html_url)}" target="_blank" rel="noopener noreferrer" >Release notes ↗</a>` : "" } </article> `; }).join(""); if (!filtered.length) { $("repos").innerHTML = '<div class="status">No matching repositories found.</div>'; } $("status").textContent = `Showing ${filtered.length} of ${repositories.length} repositories`; } $("search").addEventListener("input", render); $("filter").addEventListener("change", render); $("refresh-button").addEventListener("click", loadData); $("theme-button").addEventListener("click", () => { document.body.classList.toggle("light"); localStorage.setItem( "releaseMonitorTheme", document.body.classList.contains("light") ? "light" : "dark" ); }); if (localStorage.getItem("releaseMonitorTheme") === "light") { document.body.classList.add("light"); } loadData(); </script>
 
-async function loadData() {
-  const status = document.getElementById("status");
-
-  try {
-    const [repoResponse, releaseResponse] = await Promise.all([
-      fetch("repositories.json?t=" + Date.now()),
-      fetch("releases.json?t=" + Date.now())
-    ]);
-
-    if (!repoResponse.ok) throw Error("Cannot load repositories.json");
-
-    const repoData = await repoResponse.json();
-    repositories = repoData.repositories || [];
-
-    releases = releaseResponse.ok
-      ? await releaseResponse.json()
-      : [];
-
-    if (!Array.isArray(releases)) releases = [];
-
-    document.getElementById("total").textContent =
-      repositories.length;
-
-    const weekAgo = Date.now() - 7 * 86400000;
-
-    const weekly = releases.filter(r =>
-      r.published_at &&
-      new Date(r.published_at).getTime() >= weekAgo
-    );
-
-    document.getElementById("weekly").textContent = weekly.length;
-    document.getElementById("released").textContent =
-      releases.filter(r => r.tag_name).length;
-
-    status.textContent =
-      "Last checked: " +
-      (new Date(releases.updated_at || Date.now())).toLocaleString();
-
-    render();
-  } catch (error) {
-    status.textContent =
-      "Repository list loaded when available. Release data will appear after the automation is configured.";
-    if (!repositories.length) {
-      try {
-        const response = await fetch("repositories.json");
-        const data = await response.json();
-        repositories = data.repositories || [];
-        document.getElementById("total").textContent =
-          repositories.length;
-        render();
-      } catch(e) {}
-    }
-  }
-}
-
-function render() {
-  const query = document.getElementById("search").value.toLowerCase();
-  const filter = document.getElementById("filter").value;
-  const container = document.getElementById("repos");
-
-  const map = new Map(releases.map(r => [r.repository, r]));
-  const weekAgo = Date.now() - 7 * 86400000;
-
-  const filtered = repositories.filter(name => {
-    const release = map.get(name);
-    const matchesSearch = name.toLowerCase().includes(query);
-
-    const isRecent = release?.published_at &&
-      new Date(release.published_at).getTime() >= weekAgo;
-
-    const matchesFilter =
-      filter === "all" ||
-      (filter === "released" && release?.tag_name) ||
-      (filter === "none" && !release?.tag_name) ||
-      (filter === "week" && isRecent);
-
-    return matchesSearch && matchesFilter;
-  });
-
-  container.innerHTML = filtered.map(name => {
-    const release = map.get(name);
-    const url = "https://github.com/" + name;
-
-    return `
-      <article class="repo">
-        <h3><a href="${url}" target="_blank" rel="noopener">${name}</a></h3>
-        ${
-          release?.tag_name
-          ? `<div class="version">🚀 ${release.tag_name}</div>
-             <div class="muted">Released: ${
-               release.published_at
-               ? new Date(release.published_at).toLocaleDateString()
-               : "Unknown"
-             }</div>
-             ${release.html_url
-               ? `<p><a href="${release.html_url}" target="_blank" rel="noopener">View release notes →</a></p>`
-               : ""}
-            `
-          : `<div class="muted">No release information yet</div>`
-        }
-      </article>
-    `;
-  }).join("");
-
-  if (!filtered.length) {
-    container.innerHTML = "<p>No matching repositories.</p>";
-  }
-}
-
-document.getElementById("search").addEventListener("input", render);
-document.getElementById("filter").addEventListener("change", render);
-
-loadData();
-</script>
-
-</body>
-</html>
+</body> </html>
